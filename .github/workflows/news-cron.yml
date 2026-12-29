@@ -1,0 +1,19 @@
+name: Aslan+ haber tazeleme
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Haberleri tazele
+        run: |
+          curl -fsS --max-time 60 --retry 2 --retry-delay 3 \
+            "https://aslan-galatasaray-eqtw7c.freebuff.site/api/news?force=1&cron=1&trigger=cron&source=github-actions" \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); print('items', len(d.get('items',[])), 'updatedAt', d.get('updatedAt'), 'sources', sum(1 for s in d.get('sources',[]) if s.get('ok')), '/', len(d.get('sources',[])))"
